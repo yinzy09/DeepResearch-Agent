@@ -1,0 +1,59 @@
+{
+  "organizations": [
+    {
+      "canonical": "MIT",
+      "aliases": ["MIT", "Massachusetts Institute of Technology"],
+      "openalex_ids": ["I63966007"]
+    },
+    {
+      "canonical": "CMU",
+      "aliases": ["CMU", "Carnegie Mellon University"],
+      "openalex_ids": ["I74973139"]
+    },
+    {
+      "canonical": "Stanford",
+      "aliases": ["Stanford", "Stanford University"],
+      "openalex_ids": ["I97018004"]
+    },
+    {
+      "canonical": "Tsinghua University",
+      "aliases": ["Tsinghua University", "清华大学", "清华"],
+      "openalex_ids": ["I99065089"]
+    },
+    {
+      "canonical": "Peking University",
+      "aliases": ["Peking University", "北京大学", "北大"],
+      "openalex_ids": ["I20231570"]
+    },
+    {
+      "canonical": "USTC",
+      "aliases": ["USTC", "University of Science and Technology of China", "中国科学技术大学", "中科大"],
+      "openalex_ids": ["I126520041"]
+    },
+    {
+      "canonical": "ByteDance",
+      "aliases": ["ByteDance", "Bytedance", "字节跳动", "字节"],
+      "openalex_ids": ["I4405256866"]
+    },
+    {
+      "canonical": "Tencent",
+      "aliases": ["Tencent", "腾讯"],
+      "openalex_ids": []
+    },
+    {
+      "canonical": "Alibaba",
+      "aliases": ["Alibaba", "阿里巴巴", "阿里"],
+      "openalex_ids": []
+    },
+    {
+      "canonical": "Huawei",
+      "aliases": ["Huawei", "华为"],
+      "openalex_ids": []
+    },
+    {
+      "canonical": "Baidu",
+      "aliases": ["Baidu", "百度"],
+      "openalex_ids": []
+    }
+  ]
+}

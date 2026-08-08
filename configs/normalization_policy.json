@@ -1,0 +1,35 @@
+{
+  "defaults": {
+    "count": 3,
+    "max_count": 10,
+    "max_citation_count": 100000,
+    "sort_mode": "relevance_then_recency",
+    "rewrite_limit": 1,
+    "min_relevance_score": 0.35
+  },
+  "category_aliases": {
+    "computer vision": "cs.CV",
+    "vision": "cs.CV",
+    "cv": "cs.CV",
+    "nlp": "cs.CL",
+    "natural language processing": "cs.CL",
+    "computational linguistics": "cs.CL",
+    "machine learning": "cs.LG",
+    "ml": "cs.LG",
+    "reinforcement learning": "cs.LG",
+    "robotics": "cs.RO",
+    "robot": "cs.RO",
+    "multimodal": "cs.MM",
+    "multi-modal": "cs.MM",
+    "artificial intelligence": "cs.AI",
+    "ai": "cs.AI",
+    "information retrieval": "cs.IR",
+    "security": "cs.CR",
+    "cryptography": "cs.CR",
+    "drone": "cs.RO",
+    "drones": "cs.RO",
+    "uav": "cs.RO",
+    "autonomous driving": "cs.RO",
+    "self-driving": "cs.RO"
+  }
+}

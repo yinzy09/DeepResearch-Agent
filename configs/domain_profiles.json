@@ -1,0 +1,29 @@
+{
+  "profiles": {
+    "ai_agents": {
+      "canonical_topic": "AI agents",
+      "default_category": "cs.AI",
+      "markers": [" agent", "agents", "agentic", "智能体"],
+      "negative_markers": [
+        "anticancer",
+        "drug",
+        "drugs",
+        "chemical",
+        "chemotherapy",
+        "hepatitis",
+        "virus",
+        "bacteria",
+        "药物",
+        "抗癌",
+        "病毒",
+        "细菌"
+      ],
+      "recent_markers": ["latest", "recent", "newest", "最新", "最近"],
+      "generic_topics": ["agent", "agents", "ai agent", "ai agents", "智能体"],
+      "prefix_when_missing": ["agent"],
+      "prefix_exclusions": ["ai", "multi-agent"],
+      "topic_prefix": "AI",
+      "query_variants": ["AI agents", "LLM agents", "autonomous agents", "multi-agent systems"]
+    }
+  }
+}

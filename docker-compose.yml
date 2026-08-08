@@ -1,0 +1,211 @@
+x-json-logging: &json-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-deepresearch}
+      POSTGRES_USER: ${POSTGRES_USER:-deepresearch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-deepresearch} -d ${POSTGRES_DB:-deepresearch}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging: *json-logging
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: "no"
+    env_file:
+      - .env
+    environment:
+      STORAGE_BACKEND: postgresql
+      QUERY_ALIAS_ENABLE_CONFIG: "false"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-deepresearch}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-deepresearch}
+      LEGACY_CONVERSATION_MEMORY_PATH: /app/data/conversation_memory.db
+      LEGACY_HYBRID_INDEX_PATH: /app/vector_db_storage/hybrid_chunks.jsonl
+    command: ["python", "-m", "deepresearch.migrations"]
+    volumes:
+      - app_data:/app/data
+      - paper_data:/app/research_papers
+      - vector_data:/app/vector_db_storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    logging: *json-logging
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      STORAGE_BACKEND: postgresql
+      QUERY_ALIAS_ENABLE_CONFIG: "false"
+      SECURE_SESSION_COOKIES: ${DEPLOY_SECURE_SESSION_COOKIES:-true}
+      STRICT_PRODUCTION_READINESS: ${STRICT_PRODUCTION_READINESS:-true}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-deepresearch}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-deepresearch}
+      SQLITE_STORAGE_DB_PATH: ${SQLITE_STORAGE_DB_PATH:-/app/data/app_storage.db}
+      AGENT_CHECKPOINT_DB_PATH: ${AGENT_CHECKPOINT_DB_PATH:-/app/data/agent_checkpoint.db}
+      LEGACY_CONVERSATION_MEMORY_PATH: ${LEGACY_CONVERSATION_MEMORY_PATH:-/app/data/conversation_memory.db}
+      LEGACY_HYBRID_INDEX_PATH: ${LEGACY_HYBRID_INDEX_PATH:-/app/vector_db_storage/hybrid_chunks.jsonl}
+      RESEARCH_EXECUTION_MODE: worker
+      RESEARCH_DOCUMENT_DIR: /app/research_papers/v2
+    command:
+      [
+        "python",
+        "-m",
+        "uvicorn",
+        "main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--proxy-headers",
+      ]
+    ports:
+      - "127.0.0.1:8000:8000"
+    expose:
+      - "8000"
+    volumes:
+      - app_data:/app/data
+      - paper_data:/app/research_papers
+      - vector_data:/app/vector_db_storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).read()",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    stop_grace_period: 30s
+    logging: *json-logging
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      STORAGE_BACKEND: postgresql
+      QUERY_ALIAS_ENABLE_CONFIG: "false"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-deepresearch}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-deepresearch}
+      SQLITE_STORAGE_DB_PATH: ${SQLITE_STORAGE_DB_PATH:-/app/data/app_storage.db}
+      AGENT_CHECKPOINT_DB_PATH: ${AGENT_CHECKPOINT_DB_PATH:-/app/data/agent_checkpoint.db}
+      LEGACY_CONVERSATION_MEMORY_PATH: ${LEGACY_CONVERSATION_MEMORY_PATH:-/app/data/conversation_memory.db}
+      LEGACY_HYBRID_INDEX_PATH: ${LEGACY_HYBRID_INDEX_PATH:-/app/vector_db_storage/hybrid_chunks.jsonl}
+      RESEARCH_RUN_WORKERS: ${RESEARCH_RUN_WORKERS:-2}
+      RESEARCH_WORKER_POLL_SECONDS: ${RESEARCH_WORKER_POLL_SECONDS:-2}
+      RESEARCH_WORKER_HEARTBEAT_SECONDS: ${RESEARCH_WORKER_HEARTBEAT_SECONDS:-30}
+      RESEARCH_WORKER_LEASE_SECONDS: ${RESEARCH_WORKER_LEASE_SECONDS:-900}
+      RESEARCH_DOCUMENT_DIR: /app/research_papers/v2
+    command: ["python", "-m", "deepresearch.worker"]
+    volumes:
+      - app_data:/app/data
+      - paper_data:/app/research_papers
+      - vector_data:/app/vector_db_storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-m", "deepresearch.worker", "--check"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    stop_grace_period: 10m
+    logging: *json-logging
+
+  nginx:
+    build:
+      context: ./deploy/nginx
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NGINX_ENABLE_HTTPS: ${NGINX_ENABLE_HTTPS:-true}
+      NGINX_SERVER_NAME: ${NGINX_SERVER_NAME:-localhost}
+      NGINX_SELF_SIGNED_DAYS: ${NGINX_SELF_SIGNED_DAYS:-365}
+      NGINX_API_UPSTREAM: http://api:8000
+      NGINX_UI_UPSTREAM: http://api:8000
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    volumes:
+      - nginx_certs:/etc/nginx/certs
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1/nginx-health >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging: *json-logging
+
+volumes:
+  postgres_data:
+  app_data:
+  paper_data:
+  vector_data:
+  nginx_certs:

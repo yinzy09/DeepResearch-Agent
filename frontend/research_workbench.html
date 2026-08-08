@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="可追溯的学术研究工作台：计划、证据、论断与引用在同一处核对。">
+  <title>DeepResearch Workbench · 研究工作台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-muted: #f5f7fb;
+      --surface-deep: #edf2ff;
+      --line: #e1e6ef;
+      --line-strong: #ced6e5;
+      --text: #172033;
+      --muted: #687388;
+      --subtle: #8a94a8;
+      --accent: #2c62de;
+      --accent-strong: #1e4ebd;
+      --accent-soft: #edf3ff;
+      --danger: #bd3038;
+      --warning: #a95b00;
+      --shadow: 0 16px 40px rgba(36, 52, 82, .10);
+      --shadow-soft: 0 4px 14px rgba(36, 52, 82, .07);
+      font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 80% -20%, #e8efff 0, transparent 33rem), var(--bg); color: var(--text); }
+    button, input, textarea, select { font: inherit; }
+    button { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); border-radius: 9px; padding: 8px 12px; cursor: pointer; font-weight: 620; transition: border-color .15s ease, background .15s ease, transform .12s ease, box-shadow .15s ease; }
+    button:hover { border-color: #aab8d2; background: #fbfcff; box-shadow: var(--shadow-soft); }
+    button:active { transform: scale(.98); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: white; box-shadow: 0 6px 15px rgba(44, 98, 222, .20); }
+    button.primary:hover { background: var(--accent-strong); }
+    button.danger { color: var(--danger); border-color: #f1c7cc; background: #fff8f8; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:disabled:hover { box-shadow: none; transform: none; }
+    input, textarea, select { width: 100%; border: 1px solid var(--line-strong); border-radius: 9px; background: white; padding: 9px 10px; color: var(--text); outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
+    input:focus, textarea:focus, select:focus { border-color: #7092e9; box-shadow: 0 0 0 3px rgba(44, 98, 222, .10); }
+    textarea { resize: vertical; min-height: 100px; }
+    label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+    :focus-visible { outline: 3px solid rgba(44, 98, 222, .24); outline-offset: 2px; }
+    .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; background: rgba(255,255,255,.88); border-bottom: 1px solid rgba(225,230,239,.88); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 5; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand::before { content: "DR"; display: grid; place-items: center; width: 31px; height: 31px; border-radius: 10px; color: #fff; background: linear-gradient(145deg, #4a79ef, #224fca); box-shadow: 0 6px 15px rgba(44, 98, 222, .24); font-size: 10px; font-weight: 800; letter-spacing: -.05em; }
+    .brand strong { font-size: 16px; letter-spacing: -.02em; white-space: nowrap; }
+    .brand span { color: var(--muted); font-size: 12px; }
+    .userbar { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .shell { min-height: calc(100vh - 64px); display: grid; grid-template-columns: 292px minmax(0, 1fr); }
+    .sidebar { background: rgba(255,255,255,.72); border-right: 1px solid var(--line); padding: 18px 14px; overflow-y: auto; }
+    .sidebar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 0 4px; }
+    .sidebar-head h2 { font-size: 11px; margin: 0; text-transform: uppercase; color: var(--subtle); letter-spacing: .08em; }
+    .project-list { display: grid; gap: 6px; }
+    .project-item { width: 100%; text-align: left; border: 1px solid transparent; border-radius: 11px; padding: 11px 12px; background: transparent; box-shadow: none; }
+    .project-item:hover { background: #f8faff; border-color: #e1e8f7; box-shadow: none; }
+    .project-item.active { border-color: #cfdbf8; background: var(--accent-soft); color: #1d4ebd; box-shadow: none; }
+    .project-item strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .project-item small { color: var(--muted); display: block; margin-top: 4px; }
+    main { min-width: 0; width: min(1360px, 100%); margin: 0 auto; padding: 28px 30px 56px; }
+    .empty { min-height: 58vh; display: grid; place-items: center; text-align: center; color: var(--muted); }
+    .empty > div { max-width: 560px; padding: 32px; border: 1px solid rgba(218,226,241,.85); border-radius: 18px; background: rgba(255,255,255,.72); box-shadow: var(--shadow); }
+    .empty strong { display: block; color: var(--text); font-size: 22px; margin-bottom: 9px; letter-spacing: -.025em; }
+    .empty span { display: block; line-height: 1.75; }
+    .project-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .project-header h1 { margin: 0 0 7px; font-size: clamp(24px, 3vw, 31px); letter-spacing: -.035em; }
+    .project-header p { margin: 0; color: var(--muted); max-width: 850px; line-height: 1.65; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .status-band { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 15px 17px; margin-bottom: 20px; display: grid; gap: 12px; box-shadow: var(--shadow-soft); }
+    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 999px; background: var(--surface-muted); font-size: 12px; font-weight: 650; }
+    .status-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .status-pill.failed::before, .status-pill.cancelled::before { background: var(--danger); }
+    .progress { height: 7px; background: #e8edf6; overflow: hidden; border-radius: 99px; }
+    .progress > div { height: 100%; background: var(--accent); width: 0; transition: width .25s ease; }
+    .timeline { display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 2px; }
+    .event { flex: 0 0 auto; padding: 5px 8px; border-left: 2px solid #b8c9ee; font-size: 12px; color: var(--muted); }
+    .tabs { display: flex; gap: 5px; width: max-content; min-width: 100%; margin-bottom: 18px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.72); overflow-x: auto; }
+    .tab { border: 0; border-radius: 8px; background: transparent; padding: 8px 12px; color: var(--muted); white-space: nowrap; box-shadow: none; }
+    .tab:hover { background: #f2f5fc; border-color: transparent; box-shadow: none; }
+    .tab.active { color: #204eb7; background: #eaf1ff; box-shadow: none; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .metrics { display: grid; grid-template-columns: repeat(5, minmax(126px, 1fr)); gap: 11px; }
+    .metric { min-height: 104px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 15px; box-shadow: var(--shadow-soft); }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .metric strong { display: block; margin-top: 10px; font-size: 23px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: auto; box-shadow: var(--shadow-soft); }
+    table { border-collapse: collapse; width: 100%; min-width: 760px; }
+    th, td { text-align: left; vertical-align: top; padding: 12px 13px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    th { color: var(--muted); font-weight: 650; background: #f8faff; position: sticky; top: 0; }
+    tr:last-child td { border-bottom: 0; }
+    .score { font-variant-numeric: tabular-nums; }
+    .evidence-list, .claim-list { display: grid; gap: 10px; }
+    .evidence-row, .claim-row { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 14px 15px; box-shadow: var(--shadow-soft); }
+    .evidence-row:target { outline: 2px solid var(--accent); }
+    .evidence-meta, .claim-meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .evidence-row p, .claim-row p { margin: 0; line-height: 1.65; }
+    .claim-row.unsupported { border-left: 3px solid var(--danger); }
+    .claim-row.conflicted { border-left: 3px solid #7c3aed; }
+    .claim-row.partially_supported { border-left: 3px solid var(--warning); }
+    .claim-row.supported { border-left: 3px solid var(--accent); }
+    .citation-link { border: 0; padding: 2px 4px; color: var(--accent); background: transparent; text-decoration: underline; }
+    .report-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 12px; }
+    .eyebrow { margin: 0 0 5px; color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+    .report-panel-head h2 { margin: 0; font-size: 20px; letter-spacing: -.025em; }
+    .report-help { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .report { min-height: 260px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 3vw, 30px); line-height: 1.75; overflow-wrap: anywhere; box-shadow: var(--shadow-soft); }
+    .report.is-empty { display: grid; place-items: center; color: var(--muted); }
+    .report-empty { margin: 0; text-align: center; }
+    .report h1, .report h2, .report h3 { margin: 1.45em 0 .55em; line-height: 1.3; letter-spacing: -.02em; }
+    .report h1:first-child, .report h2:first-child, .report h3:first-child { margin-top: 0; }
+    .report h1 { font-size: 26px; }
+    .report h2 { font-size: 20px; }
+    .report h3 { font-size: 16px; }
+    .report p { margin: 0 0 1em; }
+    .report ul, .report ol { margin: .45em 0 1.1em; padding-left: 1.45em; }
+    .report li { margin: .35em 0; }
+    .report blockquote { margin: 1.1em 0; padding: .25em 0 .25em 1em; border-left: 3px solid #abc0f5; color: #56637a; }
+    .report hr { height: 1px; margin: 1.5em 0; border: 0; background: var(--line); }
+    .report pre { margin: 1.1em 0; padding: 14px 16px; overflow: auto; border: 1px solid #242d3f; border-radius: 10px; color: #eef3ff; background: #172033; font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .report code { padding: 2px 5px; border-radius: 5px; color: #7d2855; background: #f6f0f4; font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .report pre code { padding: 0; color: inherit; background: transparent; }
+    .report a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .markdown-table-wrap { max-width: 100%; margin: 1.1em 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .report .markdown-table { width: 100%; min-width: 500px; border-collapse: collapse; font-size: 13px; }
+    .report .markdown-table th, .report .markdown-table td { padding: 9px 11px; border: 0; border-bottom: 1px solid var(--line); background: transparent; }
+    .report .markdown-table th { color: var(--text); background: #f8faff; position: static; }
+    .report .markdown-table tr:last-child td { border-bottom: 0; }
+    .markdown-table .align-left { text-align: left; }
+    .markdown-table .align-center { text-align: center; }
+    .markdown-table .align-right { text-align: right; }
+    .task-list { padding-left: 0 !important; list-style: none; }
+    .task-list input { width: auto; margin: 0 7px 0 0; accent-color: var(--accent); vertical-align: middle; }
+    .report-json { white-space: pre; }
+    .notice { padding: 12px 14px; border: 1px solid #f4dfb2; border-left: 3px solid var(--warning); border-radius: 9px; background: #fff9ed; color: #714100; margin-bottom: 12px; }
+    dialog { max-height: calc(100dvh - 30px); overflow: auto; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); width: min(680px, calc(100vw - 30px)); padding: 0; }
+    dialog::backdrop { background: rgba(23, 32, 51, .36); }
+    .dialog-head, .dialog-body, .dialog-actions { padding: 16px 18px; }
+    .dialog-head { border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .dialog-head h2 { font-size: 18px; margin: 0; }
+    .dialog-body { display: grid; gap: 13px; }
+    .dialog-actions { border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+    .error { color: var(--danger); font-size: 13px; min-height: 18px; }
+    .hidden { display: none !important; }
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--line); max-height: 230px; }
+      main { padding: 22px 16px 44px; }
+      .project-header { display: grid; }
+      .actions { justify-content: flex-start; }
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .topbar { height: 58px; padding: 0 14px; }
+      .brand span { display: none; }
+      .shell { min-height: calc(100vh - 58px); }
+      .sidebar { padding: 12px 10px; }
+      main { padding: 18px 12px 36px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric { min-height: 88px; padding: 12px; }
+      .metric strong { margin-top: 7px; font-size: 20px; }
+      .tabs { gap: 2px; margin-bottom: 14px; }
+      .tab { padding: 8px 10px; font-size: 12px; }
+      .report-panel-head { display: grid; }
+      .report { min-height: 220px; padding: 17px; font-size: 14px; }
+      .report h1 { font-size: 23px; }
+      .report h2 { font-size: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><strong>DeepResearch Workbench</strong><span>计划 · 证据 · Claim · 引用</span></div>
+    <div class="userbar"><span id="userName">未登录</span><button id="logoutBtn" class="hidden">退出</button></div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-head"><h2>研究项目</h2><button id="newProjectBtn">新建</button></div>
+      <div id="projectList" class="project-list"></div>
+    </aside>
+    <main>
+      <section id="emptyState" class="empty"><div><strong>选择或创建研究项目</strong><span>研究计划审批后，系统会持续记录检索、证据和验证状态。</span></div></section>
+      <section id="projectView" class="hidden">
+        <div class="project-header">
+          <div><h1 id="projectTitle"></h1><p id="projectQuestion"></p></div>
+          <div class="actions"><button id="refreshBtn">刷新</button><button id="startRunBtn" class="primary">新研究任务</button></div>
+        </div>
+        <section id="runBand" class="status-band hidden">
+          <div class="status-row"><div><span id="runStatus" class="status-pill">queued</span> <small id="runId"></small></div><div class="actions"><button id="cancelRunBtn" class="danger">取消</button></div></div>
+          <div class="progress"><div id="progressBar"></div></div>
+          <div id="timeline" class="timeline"></div>
+        </section>
+        <nav class="tabs" aria-label="研究项目内容">
+          <button class="tab active" data-tab="overview">概览</button>
+          <button class="tab" data-tab="papers">论文池</button>
+          <button class="tab" data-tab="evidence">证据</button>
+          <button class="tab" data-tab="claims">Claims</button>
+          <button class="tab" data-tab="report">报告</button>
+        </nav>
+        <section id="overviewPanel" class="panel active"><div id="metrics" class="metrics"></div></section>
+        <section id="papersPanel" class="panel"><div class="table-wrap"><table><thead><tr><th>论文</th><th>年份</th><th>来源</th><th>得分</th><th>状态</th></tr></thead><tbody id="paperRows"></tbody></table></div></section>
+        <section id="evidencePanel" class="panel"><div id="evidenceRows" class="evidence-list"></div></section>
+        <section id="claimsPanel" class="panel"><div id="claimRows" class="claim-list"></div></section>
+        <section id="reportPanel" class="panel">
+          <div class="report-panel-head">
+            <div>
+              <p class="eyebrow">Research output</p>
+              <h2>可追溯研究报告</h2>
+              <p class="report-help">报告以安全的 Markdown 排版展示；每项结论仍应回到证据与引用页核对。</p>
+            </div>
+            <div id="exportActions" class="actions hidden">
+              <button data-export="markdown">Markdown</button><button data-export="json">JSON</button><button data-export="docx">DOCX</button><button data-export="pdf">PDF</button>
+            </div>
+          </div>
+          <div id="reportWarnings"></div>
+          <article id="reportBody" class="report" aria-live="polite" aria-label="研究报告"></article>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="authDialog">
+    <div class="dialog-head"><h2>登录工作台</h2></div>
+    <form id="authForm">
+      <div class="dialog-body">
+        <label>用户名<input id="authUser" autocomplete="username" required minlength="3"></label>
+        <label>密码<input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></label>
+        <label>操作<select id="authMode"><option value="login">登录</option><option value="register">注册首个用户</option></select></label>
+        <div id="authError" class="error"></div>
+      </div>
+      <div class="dialog-actions"><button class="primary" type="submit">继续</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="projectDialog">
+    <div class="dialog-head"><h2>创建研究项目</h2><button type="button" data-close="projectDialog">关闭</button></div>
+    <form id="projectForm">
+      <div class="dialog-body">
+        <label>项目名称<input id="newTitle" required maxlength="200"></label>
+        <label>研究问题<textarea id="newQuestion" required maxlength="8000"></textarea></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <label>起始年份<input id="yearFrom" type="number" min="1800" max="2200"></label>
+          <label>最多论文<input id="maxPapers" type="number" min="1" max="200" value="20"></label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <label>引用扩展深度<select id="citationDepth"><option value="0">不扩展</option><option value="1">一层</option><option value="2">两层</option></select></label>
+          <label>输出格式<select id="outputFormat"><option value="markdown">Markdown</option><option value="json">JSON</option><option value="docx">DOCX</option><option value="pdf">PDF</option></select></label>
+        </div>
+        <label><span><input id="requireFullText" type="checkbox" style="width:auto"> 要求开放全文证据</span></label>
+        <div id="projectError" class="error"></div>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close="projectDialog">取消</button><button class="primary" type="submit">创建</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="planDialog">
+    <div class="dialog-head"><h2>审阅研究计划</h2><button type="button" data-close="planDialog">关闭</button></div>
+    <div class="dialog-body">
+      <div class="notice">批准后任务进入 durable worker。你可以修改主题、年份、数量等结构化参数。</div>
+      <label>计划 JSON<textarea id="planEditor" style="min-height:300px;font-family:Consolas,monospace"></textarea></label>
+      <div id="planError" class="error"></div>
+    </div>
+    <div class="dialog-actions"><button id="savePlanBtn">保存但不执行</button><button id="approvePlanBtn" class="primary">批准并执行</button></div>
+  </dialog>
+
+  <script>
+    const state = { user: null, projects: [], project: null, run: null, events: [], papers: [], evidence: [], claims: [], reports: [], stream: null };
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    function safeExternalUrl(value) {
+      try {
+        const url = new URL(String(value || ''), location.origin);
+        return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+      } catch (_) { return ''; }
+    }
+
+    // Intentionally small, dependency-free and safe: report text is untrusted.
+    // Escape first, then add only the Markdown elements we explicitly allow.
+    function safeInline(raw) {
+      const tokens = [];
+      let value = String(raw ?? '');
+      value = value.replace(/`([^`\n]+)`/g, (_, code) => {
+        const key = `\u0000TOKEN${tokens.length}\u0000`;
+        tokens.push(`<code>${esc(code)}</code>`);
+        return key;
+      });
+      value = value.replace(/\[([^\]]+)\]\(([^\s)]+)(?:\s+["'][^"']*["'])?\)/g, (_, label, href) => {
+        let safeHref = '';
+        try {
+          const parsed = new URL(href, location.origin);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') safeHref = parsed.href;
+        } catch (_) {}
+        if (!safeHref) return `${label} (${href})`;
+        const key = `\u0000TOKEN${tokens.length}\u0000`;
+        tokens.push(`<a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`);
+        return key;
+      });
+      value = value.replace(/https?:\/\/[^\s<>()\]]+/g, rawUrl => {
+        const trailing = rawUrl.match(/[.,;:!?]+$/)?.[0] || '';
+        const candidate = trailing ? rawUrl.slice(0, -trailing.length) : rawUrl;
+        const safeHref = safeExternalUrl(candidate);
+        if (!safeHref) return rawUrl;
+        const key = `\u0000TOKEN${tokens.length}\u0000`;
+        tokens.push(`<a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer">${esc(candidate)}</a>`);
+        return `${key}${trailing}`;
+      });
+      value = esc(value)
+        .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/__([^_\n]+)__/g, '<strong>$1</strong>')
+        .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      tokens.forEach((token, index) => { value = value.replace(`\u0000TOKEN${index}\u0000`, token); });
+      return value;
+    }
+
+    function tableCells(line) {
+      let value = String(line ?? '').trim();
+      if (value.startsWith('|')) value = value.slice(1);
+      if (value.endsWith('|')) value = value.slice(0, -1);
+      return value.split('|').map(cell => cell.trim());
+    }
+
+    function tableAlignments(line, expectedColumns) {
+      const cells = tableCells(line);
+      if (!cells.length || (expectedColumns && cells.length !== expectedColumns)) return null;
+      const alignments = [];
+      for (const cell of cells) {
+        if (!/^:?-{3,}:?$/.test(cell)) return null;
+        alignments.push(cell.startsWith(':') && cell.endsWith(':') ? 'align-center' : cell.endsWith(':') ? 'align-right' : 'align-left');
+      }
+      return alignments;
+    }
+
+    function renderMarkdown(raw) {
+      const lines = String(raw ?? '').replace(/\r/g, '').split('\n');
+      let html = '';
+      let paragraph = [];
+      let list = null;
+      let code = null;
+      const flushParagraph = () => { if (paragraph.length) { html += `<p>${paragraph.map(safeInline).join('<br>')}</p>`; paragraph = []; } };
+      const flushList = () => { if (list) { html += `</${list}>`; list = null; } };
+      const flushCode = () => { if (code) { html += `<pre><code>${esc(code.lines.join('\n'))}</code></pre>`; code = null; } };
+      for (let index = 0; index < lines.length; index += 1) {
+        const line = lines[index];
+        const fence = line.match(/^\s*```([^\s`]*)\s*$/);
+        if (fence) {
+          if (code) flushCode(); else { flushParagraph(); flushList(); code = { language: fence[1], lines: [] }; }
+          continue;
+        }
+        if (code) { code.lines.push(line); continue; }
+        if (!line.trim()) { flushParagraph(); flushList(); continue; }
+        const alignments = tableAlignments(lines[index + 1] || '', tableCells(line).length);
+        if (line.includes('|') && alignments) {
+          flushParagraph(); flushList();
+          const header = tableCells(line);
+          const rows = [];
+          let rowIndex = index + 2;
+          while (rowIndex < lines.length && lines[rowIndex].trim() && lines[rowIndex].includes('|')) {
+            const cells = tableCells(lines[rowIndex]);
+            if (cells.length !== header.length) break;
+            rows.push(cells);
+            rowIndex += 1;
+          }
+          html += '<div class="markdown-table-wrap"><table class="markdown-table"><thead><tr>';
+          html += header.map((cell, column) => `<th class="${alignments[column]}">${safeInline(cell)}</th>`).join('');
+          html += '</tr></thead>';
+          if (rows.length) html += `<tbody>${rows.map(row => `<tr>${row.map((cell, column) => `<td class="${alignments[column]}">${safeInline(cell)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+          html += '</table></div>';
+          index = rowIndex - 1;
+          continue;
+        }
+        if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) { flushParagraph(); flushList(); html += '<hr>'; continue; }
+        const heading = line.match(/^(#{1,3})\s+(.+)$/);
+        if (heading) { flushParagraph(); flushList(); const level = heading[1].length; html += `<h${level}>${safeInline(heading[2])}</h${level}>`; continue; }
+        const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+        const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+        if (unordered || ordered) {
+          flushParagraph();
+          const kind = unordered ? 'ul' : 'ol';
+          if (list !== kind) { flushList(); list = kind; html += `<${kind}>`; }
+          const item = (unordered || ordered)[1];
+          const task = item.match(/^\[([ xX])\]\s+(.+)$/);
+          if (task) {
+            if (!html.endsWith('class="task-list">')) html = html.replace(new RegExp(`<${kind}>$`), `<${kind} class="task-list">`);
+            const checked = task[1].toLowerCase() === 'x';
+            html += `<li><input type="checkbox" disabled ${checked ? 'checked' : ''} aria-label="${checked ? '已完成' : '未完成'}">${safeInline(task[2])}</li>`;
+          } else html += `<li>${safeInline(item)}</li>`;
+          continue;
+        }
+        const quote = line.match(/^>\s?(.*)$/);
+        if (quote) { flushParagraph(); flushList(); html += `<blockquote>${safeInline(quote[1])}</blockquote>`; continue; }
+        paragraph.push(line);
+      }
+      flushParagraph(); flushList(); flushCode();
+      return html || '<p></p>';
+    }
+
+    function renderReportContent(report) {
+      const content = String(report?.content ?? '').trim();
+      if (!content) return '<p class="report-empty">暂无报告。完成研究任务后，报告会在这里以可读格式呈现。</p>';
+      if (/^[{[]/.test(content)) {
+        try {
+          const parsed = JSON.parse(content);
+          return `<pre class="report-json"><code>${esc(JSON.stringify(parsed, null, 2))}</code></pre>`;
+        } catch (_) {}
+      }
+      return renderMarkdown(content);
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, { credentials: 'same-origin', ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
+      if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail || body)); }
+      return response.status === 204 ? null : response.json();
+    }
+    async function boot() {
+      try { state.user = await api('/auth/me'); onAuthenticated(); }
+      catch { $('authDialog').showModal(); }
+    }
+    async function onAuthenticated() {
+      $('authDialog').close(); $('userName').textContent = state.user.display_name || state.user.username; $('logoutBtn').classList.remove('hidden'); await loadProjects();
+    }
+    async function loadProjects() {
+      state.projects = await api('/v2/projects');
+      $('projectList').innerHTML = state.projects.map(project => `<button class="project-item ${state.project?.project_id===project.project_id?'active':''}" data-project="${project.project_id}"><strong>${esc(project.title)}</strong><small>${esc(project.updated_at)}</small></button>`).join('') || '<p style="color:var(--muted);font-size:13px">暂无项目</p>';
+      document.querySelectorAll('[data-project]').forEach(button => button.onclick = () => selectProject(button.dataset.project));
+    }
+    async function selectProject(projectId) {
+      state.project = await api(`/v2/projects/${projectId}`); state.events = [];
+      $('emptyState').classList.add('hidden'); $('projectView').classList.remove('hidden'); $('projectTitle').textContent = state.project.title; $('projectQuestion').textContent = state.project.research_question;
+      const runs = await api(`/v2/projects/${projectId}/research-runs`); state.run = runs[0] || null;
+      if (state.run) { state.events = await api(`/v2/research-runs/${state.run.run_id}/events`); if (!['completed','failed','cancelled','awaiting_plan_approval'].includes(state.run.status)) connectEvents(); }
+      await Promise.all([loadProjects(), loadAssets()]); renderRun();
+    }
+    async function loadAssets() {
+      if (!state.project) return;
+      const id = state.project.project_id;
+      const runId = state.run?.run_id || '';
+      const [papers, evidence, claims, reports] = await Promise.all([
+        api(runId ? `/v2/research-runs/${runId}/papers` : `/v2/projects/${id}/papers`),
+        api(`/v2/projects/${id}/evidence`), api(`/v2/projects/${id}/claims`), api(`/v2/projects/${id}/reports`)
+      ]);
+      const sameRun = items => runId ? items.filter(item => String(item.run_id || '') === runId) : items;
+      state.papers = papers;
+      state.evidence = sameRun(evidence);
+      state.claims = sameRun(claims);
+      state.reports = sameRun(reports);
+      renderAssets();
+    }
+    function renderAssets() {
+      const metrics = state.run?.metrics || {};
+      const report = state.reports[0];
+      const reportMeta = report?.metadata || {};
+      const composition = reportMeta.composition || {};
+      const candidateCount = metrics.candidate_paper_count ?? reportMeta.candidate_paper_count ?? state.papers.length;
+      const evidenceSourceCount = metrics.review_evidence_source_count ?? composition.evidence_source_count ?? new Set(state.evidence.map(item => item.paper_id)).size;
+      const citedSourceCount = metrics.review_cited_source_count ?? composition.cited_source_count ?? composition.reference_count ?? '—';
+      const evidenceCount = metrics.available_evidence_count ?? reportMeta.available_evidence_count ?? state.evidence.length;
+      const evidenceBreakdown = `全文 ${metrics.full_text_evidence_count ?? reportMeta.full_text_evidence_count ?? 0} / 摘要 ${metrics.abstract_evidence_count ?? reportMeta.abstract_evidence_count ?? 0}`;
+      const entries = [['检索候选', candidateCount], ['有证据论文', evidenceSourceCount], ['正文引用', citedSourceCount], [`证据片段 · ${evidenceBreakdown}`, evidenceCount], ['核验 Claims', metrics.claims_supported ?? state.claims.filter(item => item.verification_status === 'supported' || item.verification_status === 'partially_supported').length], ['耗时', metrics.total_seconds == null ? '—' : `${metrics.total_seconds}s`]];
+      $('metrics').innerHTML = entries.map(([label,value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join('');
+      $('paperRows').innerHTML = state.papers.map(p => {
+        const sourceUrl = safeExternalUrl(p.source_url);
+        const title = sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>` : esc(p.title);
+        const providers = (p.source_providers || String(p.source_name || '').split(',')).filter(Boolean).join(', ');
+        return `<tr><td><strong>${title}</strong><br><small>#${p.final_rank ?? '—'} · ${esc((p.authors||[]).map(a=>a.name||a).join(', ') || '作者信息缺失')}</small></td><td>${p.year||'—'}</td><td>${esc(providers||'—')}</td><td class="score">${Number(p.relevance_score||0).toFixed(3)}</td><td>${esc(p.inclusion_status)}</td></tr>`;
+      }).join('');
+      const paperMap = Object.fromEntries(state.papers.map(p => [p.paper_id,p]));
+      $('evidenceRows').innerHTML = state.evidence.map(e => `<article class="evidence-row" id="evidence-${e.evidence_id}"><div class="evidence-meta"><span>${esc(paperMap[e.paper_id]?.title||e.paper_id)}</span><span>${e.is_full_text?'全文':'摘要'}</span><span>${e.page_number?`第 ${e.page_number} 页`:'无页码'}</span><span>置信度 ${Number(e.confidence||0).toFixed(2)}</span></div><p>${esc(e.text)}</p></article>`).join('') || '<p>暂无证据。</p>';
+      $('claimRows').innerHTML = state.claims.map(c => `<article class="claim-row ${esc(c.verification_status)}"><div class="claim-meta"><span>${esc(c.claim_type)}</span><span>${esc(c.strength)}</span><span>${esc(c.verification_status)}</span></div><p>${esc(c.claim_text)}</p><div>${(c.citations||[]).map(x=>`<button class="citation-link" data-evidence="${x.evidence_id}">${esc(x.relation||'supports')} ${Number(x.support_score||0).toFixed(2)}</button>`).join('')}</div></article>`).join('') || '<p>暂无 Claim。</p>';
+      document.querySelectorAll('[data-evidence]').forEach(button => button.onclick = () => showEvidence(button.dataset.evidence));
+      $('reportBody').innerHTML = renderReportContent(report);
+      $('reportBody').classList.toggle('is-empty', !String(report?.content ?? '').trim());
+      $('exportActions').classList.toggle('hidden', !report);
+      const warnings = report?.metadata?.warnings || []; $('reportWarnings').innerHTML = warnings.map(w=>`<div class="notice">${esc(w)}</div>`).join('');
+    }
+    function showEvidence(evidenceId) { activateTab('evidence'); requestAnimationFrame(() => document.getElementById(`evidence-${evidenceId}`)?.scrollIntoView({behavior:'smooth',block:'center'})); }
+    function activateTab(name) { document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name)); document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); $(`${name}Panel`).classList.add('active'); }
+    async function startRun() {
+      const run = await api(`/v2/projects/${state.project.project_id}/research-runs`, {method:'POST',body:JSON.stringify({approve_plan:false})}); state.run=run; $('planEditor').value=JSON.stringify(run.research_plan,null,2); $('planDialog').showModal(); renderRun();
+    }
+    async function submitPlan(approve) {
+      try { const plan=JSON.parse($('planEditor').value); state.run=await api(`/v2/research-runs/${state.run.run_id}/plan`,{method:'PATCH',body:JSON.stringify({research_plan:plan,approve})}); $('planError').textContent=''; if(approve){$('planDialog').close(); connectEvents();} renderRun(); }
+      catch(error){$('planError').textContent=error.message;}
+    }
+    function renderRun() {
+      $('runBand').classList.toggle('hidden',!state.run); if(!state.run)return;
+      $('runId').textContent=state.run.run_id; $('runStatus').textContent=state.run.status; $('runStatus').className=`status-pill ${state.run.status}`;
+      const order=['awaiting_plan_approval','queued','planning','discovering','ingesting','extracting','synthesizing','verifying','completed']; const index=Math.max(order.indexOf(state.run.status),0); $('progressBar').style.width=`${Math.round(index/(order.length-1)*100)}%`;
+      $('cancelRunBtn').disabled=['completed','failed','cancelled','awaiting_plan_approval'].includes(state.run.status);
+      $('timeline').innerHTML=state.events.slice(-20).map(e=>`<div class="event">${esc(e.type||e.event_type)}</div>`).join(''); renderAssets();
+    }
+    function connectEvents() {
+      state.stream?.close(); if(!state.run)return; const last=state.events.at(-1); const after=last?.id||last?.sequence_no||0; state.stream=new EventSource(`/v2/research-runs/${state.run.run_id}/events/stream?after=${after}`);
+      state.stream.addEventListener('research_event', async event=>{const item=JSON.parse(event.data);state.events.push(item);state.run=await api(`/v2/research-runs/${state.run.run_id}`);renderRun();});
+      state.stream.addEventListener('research_stream_end', async ()=>{state.stream.close();state.run=await api(`/v2/research-runs/${state.run.run_id}`);await loadAssets();renderRun();});
+    }
+    $('authForm').onsubmit=async event=>{event.preventDefault();try{const mode=$('authMode').value;const result=await api(`/auth/${mode}`,{method:'POST',body:JSON.stringify({username:$('authUser').value,password:$('authPassword').value})});state.user=result.user;await onAuthenticated();}catch(error){$('authError').textContent=error.message;}};
+    $('logoutBtn').onclick=async()=>{await api('/auth/logout',{method:'POST'});location.reload();};
+    $('newProjectBtn').onclick=()=>$('projectDialog').showModal();
+    $('projectForm').onsubmit=async event=>{event.preventDefault();try{const scope={max_papers:Number($('maxPapers').value)||20,require_full_text:$('requireFullText').checked,citation_expansion_depth:Number($('citationDepth').value)||0,output_format:$('outputFormat').value};if($('yearFrom').value)scope.year_from=Number($('yearFrom').value);const project=await api('/v2/projects',{method:'POST',body:JSON.stringify({title:$('newTitle').value,research_question:$('newQuestion').value,scope})});$('projectDialog').close();await loadProjects();await selectProject(project.project_id);}catch(error){$('projectError').textContent=error.message;}};
+    $('startRunBtn').onclick=startRun; $('approvePlanBtn').onclick=()=>submitPlan(true); $('savePlanBtn').onclick=()=>submitPlan(false);
+    $('cancelRunBtn').onclick=async()=>{await api(`/v2/research-runs/${state.run.run_id}/cancel`,{method:'POST'});state.run=await api(`/v2/research-runs/${state.run.run_id}`);renderRun();};
+    $('refreshBtn').onclick=async()=>{await loadAssets();if(state.run)state.run=await api(`/v2/research-runs/${state.run.run_id}`);renderRun();};
+    document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>activateTab(tab.dataset.tab));
+    document.querySelectorAll('[data-export]').forEach(button=>button.onclick=()=>{const report=state.reports[0];if(report&&state.project)location.href=`/v2/projects/${state.project.project_id}/reports/${report.report_id}/export?format=${button.dataset.export}`;});
+    document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>$(button.dataset.close).close());
+    boot();
+  </script>
+</body>
+</html>
