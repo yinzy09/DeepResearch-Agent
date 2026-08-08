@@ -73,8 +73,8 @@ flowchart LR
 ### 1. 安装
 
 ```powershell
-git clone https://github.com/yinzy09/DeepResearch-Agent.git
-cd DeepResearch-Agent
+git clone https://github.com/yinzy09/DeepResearch.git
+cd DeepResearch
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
