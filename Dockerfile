@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.14-slim
 
 ARG APP_UID=10001
 ARG APP_GID=10001
